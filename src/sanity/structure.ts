@@ -16,22 +16,8 @@ export const structure = (S: StructureBuilder) =>
 
       S.divider(),
 
-      // Industries grouped by category: pick a category, see its industries
-      S.listItem()
-        .title('Industries by category')
-        .child(
-          S.documentTypeList('industryCategory')
-            .title('Categories')
-            .child((categoryId) =>
-              S.documentList()
-                .title('Industries')
-                .filter('_type == "industry" && category._ref == $categoryId')
-                .params({categoryId}),
-            ),
-        ),
-
       // Plain lists of a type (title comes from the schema)
-      S.documentTypeListItem('industryCategory').title('Industry Categories'),
+      S.documentTypeListItem('industryCategory').title('Industry Category'),
       S.documentTypeListItem('industry').title('All Industries'),
       S.documentTypeListItem('service').title('Services'),
 
