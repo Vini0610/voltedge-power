@@ -27,3 +27,14 @@
 
 # Dotenv and similar local-only files
 *.local
+
+# Next.js
+/.next/
+/out/
+next-env.d.ts
+
+# Env files (tokens live here)
+.env*
+
+# Vercel
+.vercel

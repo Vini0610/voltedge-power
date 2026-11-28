@@ -1,93 +1,75 @@
-import {StructureBuilder} from 'sanity/structure'
+import type {StructureBuilder} from 'sanity/structure'
 
 export const structure = (S: StructureBuilder) =>
   S.list()
     .title('Content')
     .items([
-      S.document()
-        .schemaType('homePage')
-        .documentId('homePage')
-        .title('Home Page')
-        .child(
-          S.form()
-            .schemaType('homePage')
-            .documentId('homePage'),
-        ),
-      S.document()
-        .schemaType('siteSettings')
-        .documentId('siteSettings')
-        .title('Site Settings')
-        .child(
-          S.form()
-            .schemaType('siteSettings')
-            .documentId('siteSettings'),
-        ),
-      S.divider(),
+      // Singletons: one fixed document each
       S.listItem()
-        .title('Industries')
+        .title('Home Page')
+        .id('homePage')
+        .child(S.document().schemaType('homePage').documentId('homePage')),
+      S.listItem()
+        .title('Site Settings')
+        .id('siteSettings')
+        .child(S.document().schemaType('siteSettings').documentId('siteSettings')),
+
+      S.divider(),
+
+      // Industries grouped by category: pick a category, see its industries
+      S.listItem()
+        .title('Industries by category')
         .child(
-          S.list()
-            .title('Industries by Category')
-            .items(async (S) => {
-              const categories = await S.documentList().schemaType('industryCategory').getItems()
-              return [
-                S.listItem()
-                  .title('All Industries')
-                  .child(
-                    S.documentList()
-                      .title('All Industries')
-                      .schemaType('industry')
-                      .defaultOrdering([{field: 'title', direction: 'asc'}]),
-                  ),
-                S.divider(),
-                ...categories.map((cat: any) =>
-                  S.listItem()
-                    .title(cat.title)
-                    .child(
-                      S.documentList()
-                        .title(cat.title)
-                        .schemaType('industry')
-                        .filter(`category._ref == $id`)
-                        .params({id: cat.id})
-                        .defaultOrdering([{field: 'title', direction: 'asc'}]),
-                    ),
-                ),
-              ]
-            }),
+          S.documentTypeList('industryCategory')
+            .title('Categories')
+            .child((categoryId) =>
+              S.documentList()
+                .title('Industries')
+                .filter('_type == "industry" && category._ref == $categoryId')
+                .params({categoryId}),
+            ),
         ),
-      S.documentListItem()
-        .schemaType('industryCategory')
-        .title('Industry Categories'),
-      S.documentListItem()
-        .schemaType('service')
-        .title('Services'),
+
+      // Plain lists of a type (title comes from the schema)
+      S.documentTypeListItem('industryCategory').title('Industry Categories'),
+      S.documentTypeListItem('industry').title('All Industries'),
+      S.documentTypeListItem('service').title('Services'),
+
+      // News with sub-lists
       S.listItem()
         .title('News')
         .child(
           S.list()
             .title('News')
             .items([
-              S.documentListItem()
-                .schemaType('post')
+              S.listItem()
                 .title('All Posts')
-                .filter('!(_id in path("drafts.**"))')
-                .defaultOrdering([{field: 'publishedAt', direction: 'desc'}]),
-              S.divider(),
-              S.documentListItem()
-                .schemaType('post')
+                .child(
+                  S.documentList()
+                    .title('All Posts')
+                    .filter('_type == "post"')
+                    .defaultOrdering([{field: 'publishedAt', direction: 'desc'}]),
+                ),
+              S.listItem()
                 .title('Featured Posts')
-                .filter('featured == true && !(_id in path("drafts.**"))')
-                .defaultOrdering([{field: 'publishedAt', direction: 'desc'}]),
+                .child(
+                  S.documentList()
+                    .title('Featured Posts')
+                    .filter('_type == "post" && featured == true')
+                    .defaultOrdering([{field: 'publishedAt', direction: 'desc'}]),
+                ),
             ]),
         ),
-      S.documentListItem()
-        .schemaType('location')
-        .title('Locations'),
-      S.documentListItem()
-        .schemaType('author')
-        .title('Authors'),
-      S.documentListItem()
-        .schemaType('contactSubmission')
+
+      S.documentTypeListItem('location').title('Locations'),
+      S.documentTypeListItem('author').title('Authors'),
+
+      // Read-only list of submissions, newest first
+      S.listItem()
         .title('Contact Submissions')
-        .defaultOrdering([{field: 'submittedAt', direction: 'desc'}]),
+        .child(
+          S.documentTypeList('contactSubmission')
+            .title('Contact Submissions')
+            .defaultOrdering([{field: 'submittedAt', direction: 'desc'}]),
+        ),
     ])

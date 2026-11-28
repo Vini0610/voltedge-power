@@ -1,7 +1,6 @@
 import {seo} from '../src/sanity/schemaTypes/objects/seo'
 import {cta} from '../src/sanity/schemaTypes/objects/cta'
 import {link} from '../src/sanity/schemaTypes/objects/link'
-import {portableText, callout, ctaBlock} from '../src/sanity/schemaTypes/objects/portableText'
 import {hero} from '../src/sanity/schemaTypes/objects/hero'
 import {allInOne} from '../src/sanity/schemaTypes/objects/allInOne'
 import {roadmapStep} from '../src/sanity/schemaTypes/objects/roadmapStep'
@@ -21,8 +20,6 @@ export const schemaTypes = [
   seo,
   cta,
   link,
-  callout,
-  ctaBlock,
   hero,
   allInOne,
   roadmapStep,
