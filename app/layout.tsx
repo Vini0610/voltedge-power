@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { draftMode } from "next/headers";
+import { VisualEditing } from "next-sanity/visual-editing";
 import "./globals.css";
-import type { SiteSettings } from "../sanity.types";
 import { Suspense } from "react";
 import SiteChrome from "./siteChrome";
+import { SanityLive } from "@/sanity/lib/live";
+import { DisableDraftMode } from "@/components/disable-draft-mode";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -20,6 +23,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const { isEnabled: isDraftMode } = await draftMode();
 
   return (
     <html lang="en" className={`${inter.variable} h-full antialiased`}>
@@ -27,6 +31,13 @@ export default async function RootLayout({
         <Suspense fallback={<div>Loading website...</div>}>
           <SiteChrome>{children}</SiteChrome>
         </Suspense>
+        <SanityLive includeDrafts={isDraftMode} />
+        {isDraftMode && (
+          <>
+            <VisualEditing />
+            <DisableDraftMode />
+          </>
+        )}
       </body>
 
     </html>

@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { sanityFetch } from "@/sanity/lib/fetch";
+import { sanityFetch } from "@/sanity/lib/live";
 import { INDUSTRY_CATEGORIES_WITH_INDUSTRIES_QUERY } from "@/sanity/lib/queries";
 import { Card } from "@/components/card";
 
@@ -9,17 +9,20 @@ export const metadata = {
 };
 
 export default async function IndustriesPage() {
-   return (
+  return (
     <Suspense fallback={<div>Loading Industries page...</div>}>
-      <IndustriesContent />
+      <IndustriesCached />
     </Suspense>
-   )
+  );
 }
 
-async function IndustriesContent(){
-  const categories = (await sanityFetch({
+async function IndustriesCached() {
+  'use cache';
+  const { data: categories } = await sanityFetch({
     query: INDUSTRY_CATEGORIES_WITH_INDUSTRIES_QUERY,
-  })) as any[];
+    stega: true,
+    perspective: 'published',
+  });
 
   return (
     <main className="flex-1">

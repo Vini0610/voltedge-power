@@ -1,22 +1,31 @@
 import { notFound } from "next/navigation";
-import { sanityFetch } from "@/sanity/lib/fetch";
+import { sanityFetch } from "@/sanity/lib/live";
+import { client } from "@/sanity/lib/client";
 import { SERVICE_BY_SLUG_QUERY, ALL_SLUGS_QUERY } from "@/sanity/lib/queries";
 import { PortableTextRenderer } from "@/components/portable-text";
 import { Card } from "@/components/card";
 import { Suspense } from "react";
 
 export async function generateStaticParams() {
-  const data = (await sanityFetch({ query: ALL_SLUGS_QUERY })) as any;
-  return data?.services?.map((slug: string) => ({ slug })) || [];
+  const data = await client.fetch(ALL_SLUGS_QUERY, {}, { perspective: 'published' });
+  const slugs = data?.services?.filter((slug: string | null): slug is string => !!slug).map((slug: string) => ({ slug })) || [];
+
+  if (slugs.length === 0) {
+    return [{ slug: 'example-service' }];
+  }
+
+  return slugs;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   'use cache';
   const { slug } = await params;
-  const service = (await sanityFetch({
+  const { data: service } = await sanityFetch({
     query: SERVICE_BY_SLUG_QUERY,
     params: { slug },
-  })) as any;
+    stega: false,
+    perspective: 'published',
+  });
 
   if (!service) return { title: "Not found" };
 
@@ -29,17 +38,24 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function ServiceDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   return (
     <Suspense fallback={<div>Loading Post Details page...</div>}>
-      <ServiceDetailContent params={params} />
+      <ServiceDynamic params={params} />
     </Suspense>
-  )
+  );
 }
 
-async function ServiceDetailContent({ params }: { params: Promise<{ slug: string }> }) {
+async function ServiceDynamic({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const service = (await sanityFetch({
+  return <ServiceCached slug={slug} />;
+}
+
+async function ServiceCached({ slug }: { slug: string }) {
+  'use cache';
+  const { data: service } = await sanityFetch({
     query: SERVICE_BY_SLUG_QUERY,
     params: { slug },
-  })) as any;
+    stega: true,
+    perspective: 'published',
+  });
 
   if (!service) {
     notFound();

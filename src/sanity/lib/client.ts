@@ -1,17 +1,21 @@
 import { createClient } from 'next-sanity'
 
-export const client = createClient({
-  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID,
-  dataset: process.env.NEXT_PUBLIC_SANITY_DATASET,
-  apiVersion: process.env.NEXT_PUBLIC_SANITY_API_VERSION,
-  useCdn: true,
-})
+const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID
+const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET
+const apiVersion = process.env.NEXT_PUBLIC_SANITY_API_VERSION
 
-export const previewClient = createClient({
-  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID,
-  dataset: process.env.NEXT_PUBLIC_SANITY_DATASET,
-  apiVersion: process.env.NEXT_PUBLIC_SANITY_API_VERSION,
-  useCdn: false,
-  perspective: 'drafts',
+if (!projectId) throw new Error('Missing NEXT_PUBLIC_SANITY_PROJECT_ID')
+if (!dataset) throw new Error('Missing NEXT_PUBLIC_SANITY_DATASET')
+if (!apiVersion) throw new Error('Missing NEXT_PUBLIC_SANITY_API_VERSION')
+
+export const client = createClient({
+  projectId,
+  dataset,
+  apiVersion,
+  useCdn: true,
+  perspective: 'published',
   token: process.env.SANITY_API_READ_TOKEN,
+  stega: {
+    studioUrl: '/studio',
+  },
 })

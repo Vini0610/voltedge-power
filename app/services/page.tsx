@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { sanityFetch } from "@/sanity/lib/fetch";
+import { sanityFetch } from "@/sanity/lib/live";
 import { SERVICES_LIST_QUERY } from "@/sanity/lib/queries";
 import { Card } from "@/components/card";
 
@@ -11,15 +11,18 @@ export const metadata = {
 export default async function ServicesPage() {
   return (
     <Suspense fallback={<div>Loading Service page...</div>}>
-      <ServicesContent />
+      <ServicesCached />
     </Suspense>
-   )
+  );
 }
 
-async function ServicesContent(){
-  const services = (await sanityFetch({
+async function ServicesCached() {
+  'use cache';
+  const { data: services } = await sanityFetch({
     query: SERVICES_LIST_QUERY,
-  })) as any[];
+    stega: true,
+    perspective: 'published',
+  });
 
   return (
     <main className="flex-1">

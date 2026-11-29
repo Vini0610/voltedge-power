@@ -1,64 +1,66 @@
 import Link from "next/link";
+import { draftMode } from "next/headers";
 import { Suspense } from 'react';
-import { sanityFetch } from "@/sanity/lib/fetch";
+import { sanityFetch , getDynamicFetchOptions, type DynamicFetchOptions} from "@/sanity/lib/live";
 import { HOME_PAGE_QUERY, INDUSTRY_CATEGORIES_WITH_INDUSTRIES_QUERY } from "@/sanity/lib/queries";
 import { CategoriesAccordion } from "@/components/categories-accordion";
-import type { Hero, AllInOne, ContactBand, RoadmapStep, Post } from "../sanity.types";
-
-interface HomePageData {
-  _id: string;
-  _type: string;
-  hero?: Hero;
-  allInOne?: AllInOne;
-  roadmapSteps?: Array<{ _key: string } & RoadmapStep>;
-  categories?: Array<{ _key: string }>;
-  featuredNews?: Post[];
-  contactBand?: ContactBand;
-  seo?: any;
-}
-
-interface Category {
-  _id: string;
-  _type: string;
-  title: string;
-  slug: { current: string };
-  summary: string;
-  image: unknown;
-  order: number;
-  industries: Array<{
-    _id: string;
-    _type: string;
-    title: string;
-    slug: { current: string };
-    summary: string;
-    heroImage: unknown;
-    featured: boolean;
-  }>;
-}
 
 export default async function Home() {
- return (
-  <Suspense fallback={<div>Loading Home page...</div>}>
-    <HomeContent />
-  </Suspense>
- )
+  const { isEnabled: isDraftMode } = await draftMode();
+ 
+  // Draft mode: resolve request-specific settings
+  if (isDraftMode) {
+    return (
+      <Suspense fallback={<div>Loading Home page...</div>}>
+        <DynamicHome />
+      </Suspense>
+    );
+  }
+ 
+  // Normal published website
+  return (
+    <HomeCached perspective="published" stega={false} />
+  );
 }
-
-async function HomeContent(){
-  const homePage = (await sanityFetch({
+ 
+async function DynamicHome() {
+  const { perspective, stega } = await getDynamicFetchOptions();
+ 
+  return (
+    <HomeCached
+      perspective={perspective}
+      stega={stega}
+    />
+  );
+}
+ 
+async function HomeCached({
+  perspective,
+  stega,
+}: DynamicFetchOptions) {
+  "use cache";
+ 
+  const { data: homePage } = await sanityFetch({
     query: HOME_PAGE_QUERY,
-  })) as HomePageData | null;
-
-  const categories = (await sanityFetch({
+    perspective,
+    stega,
+  });
+ 
+  const { data: categories } = await sanityFetch({
     query: INDUSTRY_CATEGORIES_WITH_INDUSTRIES_QUERY,
-  })) as Category[] | null;
+    perspective,
+    stega,
+  });
+ 
+  console.log("Home page data:", homePage);
+ 
 
   if (!homePage) {
     return <div>No home page content</div>;
   }
 
   return (
-    <main className="flex-1">
+    <main className="flex-1" key="home-main">
       {/* Hero */}
       {homePage.hero && (
         <section className="bg-black text-white py-24">
@@ -76,7 +78,7 @@ async function HomeContent(){
                 {homePage.hero.cta && (
                   <Link
                     href={
-                      homePage.hero.cta.linkType === "external"
+                      String(homePage.hero.cta.linkType) === "external"
                         ? homePage.hero.cta.externalUrl || ""
                         : `/industries/example`
                     }
@@ -110,7 +112,7 @@ async function HomeContent(){
                 {homePage.allInOne.cta && (
                   <Link
                     href={
-                      homePage.allInOne.cta.linkType === "external"
+                      String(homePage.allInOne.cta.linkType) === "external"
                         ? homePage.allInOne.cta.externalUrl || ""
                         : `/services/example`
                     }
@@ -148,7 +150,7 @@ async function HomeContent(){
         <section className="py-24 bg-white">
           <div className="max-w-7xl mx-auto px-6">
             <h2 className="text-4xl font-bold mb-12">Featured Categories</h2>
-            <CategoriesAccordion categories={categories} />
+            <CategoriesAccordion categories={categories as any} />
           </div>
         </section>
       )}
@@ -197,7 +199,7 @@ async function HomeContent(){
             {homePage.contactBand.cta && (
               <Link
                 href={
-                  homePage.contactBand.cta.linkType === "external"
+                  String(homePage.contactBand.cta.linkType) === "external"
                     ? homePage.contactBand.cta.externalUrl || ""
                     : "/contact"
                 }

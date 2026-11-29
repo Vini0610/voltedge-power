@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "sanity-live-cache-components": {
+      "source": "sanity-io/next-sanity",
+      "commit": "5c3cd9e00ec3268856d9b3d966898a8d50c138d7",
+      "sourceType": "github",
+      "skillPath": "skills/sanity-live-cache-components/SKILL.md",
+      "computedHash": "1965e1f58c9646bfff3a694795ca971da823dfac4b0ea5ceba801532dee21ac6"
+    }
+  }
+}

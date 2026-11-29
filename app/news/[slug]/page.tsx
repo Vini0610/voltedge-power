@@ -1,23 +1,32 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { sanityFetch } from "@/sanity/lib/fetch";
+import { sanityFetch } from "@/sanity/lib/live";
+import { client } from "@/sanity/lib/client";
 import { POST_BY_SLUG_QUERY, ALL_SLUGS_QUERY, POSTS_LIST_QUERY } from "@/sanity/lib/queries";
 import { PortableTextRenderer } from "@/components/portable-text";
 import { Card } from "@/components/card";
 import { Suspense } from "react";
 
 export async function generateStaticParams() {
-  const data = (await sanityFetch({ query: ALL_SLUGS_QUERY })) as any;
-  return data?.posts?.map((slug: string) => ({ slug })) || [];
+  const data = await client.fetch(ALL_SLUGS_QUERY, {}, { perspective: 'published' });
+  const slugs = data?.posts?.filter((slug: string | null): slug is string => !!slug).map((slug: string) => ({ slug })) || [];
+
+  if (slugs.length === 0) {
+    return [{ slug: 'example-post' }];
+  }
+
+  return slugs;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   'use cache';
   const { slug } = await params;
-  const post = (await sanityFetch({
+  const { data: post } = await sanityFetch({
     query: POST_BY_SLUG_QUERY,
     params: { slug },
-  })) as any;
+    stega: false,
+    perspective: 'published',
+  });
 
   if (!post) return { title: "Not found" };
 
@@ -30,26 +39,34 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function PostDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   return (
     <Suspense fallback={<div>Loading Post Details page...</div>}>
-      <PostDetailContent params={params} />
+      <PostDynamic params={params} />
     </Suspense>
-  )
+  );
 }
 
-async function PostDetailContent({ params }: { params: Promise<{ slug: string }> }) {
+async function PostDynamic({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  return <PostCached slug={slug} />;
+}
 
-  const post = (await sanityFetch({
+async function PostCached({ slug }: { slug: string }) {
+  'use cache';
+  const { data: post } = await sanityFetch({
     query: POST_BY_SLUG_QUERY,
     params: { slug },
-  })) as any;
+    stega: true,
+    perspective: 'published',
+  });
 
   if (!post) {
     notFound();
   }
 
-  const allPosts = (await sanityFetch({
+  const { data: allPosts } = await sanityFetch({
     query: POSTS_LIST_QUERY,
-  })) as any[];
+    stega: true,
+    perspective: 'published',
+  });
 
   const relatedPosts = allPosts
     ?.filter((p: any) => p._id !== post._id)

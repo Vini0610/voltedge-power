@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { sanityFetch } from "@/sanity/lib/fetch";
+import { sanityFetch } from "@/sanity/lib/live";
 import { POSTS_LIST_QUERY } from "@/sanity/lib/queries";
 import Link from "next/link";
 
@@ -11,14 +11,18 @@ export const metadata = {
 export default async function NewsPage() {
   return (
     <Suspense fallback={<div>Loading News page...</div>}>
-      <NewsContent />
+      <NewsCached />
     </Suspense>
-  )
+  );
 }
-async function NewsContent() {
-  const posts = (await sanityFetch({
+
+async function NewsCached() {
+  'use cache';
+  const { data: posts } = await sanityFetch({
     query: POSTS_LIST_QUERY,
-  })) as any[];
+    stega: true,
+    perspective: 'published',
+  });
 
   return (
     <main className="flex-1">

@@ -1,9 +1,13 @@
-import { sanityFetch } from "@/sanity/lib/fetch";
+import { sanityFetch } from "@/sanity/lib/live";
 import { ALL_SLUGS_QUERY } from "@/sanity/lib/queries";
 import { MetadataRoute } from "next";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const data = (await sanityFetch({ query: ALL_SLUGS_QUERY })) as any;
+  const { data } = await sanityFetch({
+    query: ALL_SLUGS_QUERY,
+    perspective: 'published',
+    stega: false,
+  });
 
   const baseUrl = "https://voltedge-power.vercel.app";
 
@@ -36,34 +40,40 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   if (data?.industries) {
     routes.push(
-      ...data.industries.map((slug: string) => ({
-        url: `${baseUrl}/industries/${slug}`,
-        lastModified: new Date(),
-        changeFrequency: "monthly" as const,
-        priority: 0.6,
-      }))
+      ...data.industries
+        .filter((slug: string | null): slug is string => !!slug)
+        .map((slug: string) => ({
+          url: `${baseUrl}/industries/${slug}`,
+          lastModified: new Date(),
+          changeFrequency: "weekly" as const,
+          priority: 0.6,
+        }))
     );
   }
 
   if (data?.services) {
     routes.push(
-      ...data.services.map((slug: string) => ({
-        url: `${baseUrl}/services/${slug}`,
-        lastModified: new Date(),
-        changeFrequency: "monthly" as const,
-        priority: 0.6,
-      }))
+      ...data.services
+        .filter((slug: string | null): slug is string => !!slug)
+        .map((slug: string) => ({
+          url: `${baseUrl}/services/${slug}`,
+          lastModified: new Date(),
+          changeFrequency: "weekly" as const,
+          priority: 0.6,
+        }))
     );
   }
 
   if (data?.posts) {
     routes.push(
-      ...data.posts.map((slug: string) => ({
-        url: `${baseUrl}/news/${slug}`,
-        lastModified: new Date(),
-        changeFrequency: "weekly" as const,
-        priority: 0.5,
-      }))
+      ...data.posts
+        .filter((slug: string | null): slug is string => !!slug)
+        .map((slug: string) => ({
+          url: `${baseUrl}/news/${slug}`,
+          lastModified: new Date(),
+          changeFrequency: "weekly" as const,
+          priority: 0.5,
+        }))
     );
   }
 
