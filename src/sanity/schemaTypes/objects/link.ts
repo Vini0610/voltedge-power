@@ -30,6 +30,7 @@ export const link = defineType({
       type: 'reference',
       to: [
         {type: 'industry'},
+        {type: 'industryCategory'},
         {type: 'service'},
         {type: 'post'},
       ],
@@ -45,17 +46,19 @@ export const link = defineType({
     }),
     defineField({
       name: 'externalUrl',
-      title: 'External URL',
-      type: 'url',
+      title: 'URL or path',
+      type: 'string',
       hidden: ({parent}) => parent?.linkType !== 'external',
       validation: (rule) =>
-        rule.custom((value, context) => {
-          const parent = context.parent as LinkParent | undefined
-          if (parent?.linkType === 'external' && !value) {
-            return 'Enter an external URL'
-          }
-          return true
-        }),
+        rule
+          .required()
+          .custom((value) => {
+            if (!value) return true
+            const url = value.trim()
+            if (url.startsWith('/') || url.startsWith('#')) return true
+            if (/^(https?|mailto|tel):/.test(url)) return true
+            return 'Must be a full URL (http/https/mailto/tel), a path starting with /, or an anchor starting with #'
+          }),
     }),
   ],
   preview: {

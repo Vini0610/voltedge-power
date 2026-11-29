@@ -4,6 +4,8 @@ import { Suspense } from 'react';
 import { sanityFetch , getDynamicFetchOptions, type DynamicFetchOptions} from "@/sanity/lib/live";
 import { HOME_PAGE_QUERY, INDUSTRY_CATEGORIES_WITH_INDUSTRIES_QUERY } from "@/sanity/lib/queries";
 import { CategoriesAccordion } from "@/components/categories-accordion";
+import { AppLink } from "@/components/app-link";
+import { SanityImage } from "@/components/sanity-image";
 
 export default async function Home() {
   const { isEnabled: isDraftMode } = await draftMode();
@@ -39,87 +41,105 @@ async function HomeCached({
   stega,
 }: DynamicFetchOptions) {
   "use cache";
- 
+
   const { data: homePage } = await sanityFetch({
     query: HOME_PAGE_QUERY,
     perspective,
     stega,
   });
- 
+
   const { data: categories } = await sanityFetch({
     query: INDUSTRY_CATEGORIES_WITH_INDUSTRIES_QUERY,
     perspective,
     stega,
   });
- 
+
   console.log("Home page data:", homePage);
- 
+
 
   if (!homePage) {
     return <div>No home page content</div>;
   }
 
+  const page = homePage as any;
+
   return (
     <main className="flex-1" key="home-main">
       {/* Hero */}
-      {homePage.hero && (
+      {page.hero && (
         <section className="bg-black text-white py-24">
           <div className="max-w-7xl mx-auto px-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
               <div>
                 <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
-                  {homePage.hero.headline}
+                  {page.hero.headline}
                 </h1>
-                {homePage.hero.subline && (
+                {page.hero.subline && (
                   <p className="text-xl text-gray-300 mb-8">
-                    {homePage.hero.subline}
+                    {page.hero.subline}
                   </p>
                 )}
-                {homePage.hero.cta && (
-                  <Link
-                    href={
-                      String(homePage.hero.cta.linkType) === "external"
-                        ? homePage.hero.cta.externalUrl || ""
-                        : `/industries/example`
-                    }
+                {page.hero.cta && (
+                  <AppLink
+                    link={page.hero.cta}
                     className="inline-block bg-accent text-black px-8 py-3 font-semibold hover:bg-yellow-500 transition-colors"
                   >
-                    {homePage.hero.cta.label}
-                  </Link>
+                    {page.hero.cta.label}
+                  </AppLink>
                 )}
               </div>
-              <div className="h-96 bg-gray-700 rounded"></div>
+              {page.hero.image ? (
+                <div className="relative h-96 rounded overflow-hidden">
+                  <SanityImage
+                    src={page.hero.image}
+                    width={600}
+                    height={400}
+                    alt={page.hero.image.alt || 'Hero'}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              ) : (
+                <div className="h-96 bg-gray-700 rounded"></div>
+              )}
             </div>
           </div>
         </section>
       )}
 
       {/* All In One */}
-      {homePage.allInOne && (
+      {page.allInOne && (
         <section className="py-24 bg-white">
           <div className="max-w-7xl mx-auto px-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-              <div className="h-96 bg-gray-300 rounded"></div>
+              {page.allInOne.image ? (
+                <div className="relative h-96 rounded overflow-hidden">
+                  <SanityImage
+                    src={page.allInOne.image}
+                    width={600}
+                    height={400}
+                    alt={page.allInOne.image.alt || 'All in One'}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              ) : (
+                <div className="h-96 bg-gray-300 rounded"></div>
+              )}
               <div>
                 <h2 className="text-4xl font-bold mb-6">
-                  {homePage.allInOne.title}
+                  {page.allInOne.title}
                 </h2>
-                {homePage.allInOne.text && (
+                {page.allInOne.text && (
                   <p className="text-lg text-gray-700 mb-8">
-                    {homePage.allInOne.text}
+                    {page.allInOne.text}
                   </p>
                 )}
-                {homePage.allInOne.cta && (
-                  <Link
-                    href={
-                      String(homePage.allInOne.cta.linkType) === "external"
-                        ? homePage.allInOne.cta.externalUrl || ""
-                        : `/services/example`
-                    }
+                {page.allInOne.cta && (
+                  <AppLink
+                    link={page.allInOne.cta}
                     className="inline-block bg-black text-white px-8 py-3 font-semibold hover:bg-gray-800 transition-colors"
                   >
-                    {homePage.allInOne.cta.label}
-                  </Link>
+                    {page.allInOne.cta.label}
+                  </AppLink>
                 )}
               </div>
             </div>
@@ -128,11 +148,11 @@ async function HomeCached({
       )}
 
       {/* Roadmap */}
-      {homePage.roadmapSteps && homePage.roadmapSteps.length > 0 && (
+      {page.roadmapSteps && page.roadmapSteps.length > 0 && (
         <section className="py-24 bg-gray-50">
           <div className="max-w-7xl mx-auto px-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {homePage.roadmapSteps.map((step: any, index: number) => (
+              {page.roadmapSteps.map((step: any, index: number) => (
                 <div key={step._key || index} className="text-center">
                   <div className="text-6xl font-bold text-accent mb-4">
                     {String(index + 1).padStart(2, "0")}
@@ -156,18 +176,30 @@ async function HomeCached({
       )}
 
       {/* Featured News */}
-      {homePage.featuredNews && homePage.featuredNews.length > 0 && (
+      {page.featuredNews && page.featuredNews.length > 0 && (
         <section className="py-24 bg-gray-50">
           <div className="max-w-7xl mx-auto px-6">
             <h2 className="text-4xl font-bold mb-12">Latest News</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {homePage.featuredNews.map((post: any) => (
+              {page.featuredNews.map((post: any) => (
                 <Link
                   key={post._id}
                   href={`/news/${post.slug?.current}`}
                   className="group"
                 >
-                  <div className="h-48 bg-gray-300 rounded mb-4 group-hover:bg-gray-400 transition-colors"></div>
+                  {post.mainImage ? (
+                    <div className="relative h-48 rounded mb-4 overflow-hidden">
+                      <SanityImage
+                        src={post.mainImage}
+                        width={400}
+                        height={240}
+                        alt={post.mainImage.alt || post.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                      />
+                    </div>
+                  ) : (
+                    <div className="h-48 bg-gray-300 rounded mb-4 group-hover:bg-gray-400 transition-colors"></div>
+                  )}
                   <h3 className="text-xl font-semibold mb-2 group-hover:text-accent transition-colors">
                     {post.title}
                   </h3>
@@ -183,30 +215,26 @@ async function HomeCached({
       )}
 
       {/* Contact Band */}
-      {homePage.contactBand && (
+      {page.contactBand && (
         <section className="py-24 bg-black text-white">
           <div className="max-w-7xl mx-auto px-6 text-center">
-            {homePage.contactBand.title && (
+            {page.contactBand.title && (
               <h2 className="text-4xl font-bold mb-6">
-                {homePage.contactBand.title}
+                {page.contactBand.title}
               </h2>
             )}
-            {homePage.contactBand.text && (
+            {page.contactBand.text && (
               <p className="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">
-                {homePage.contactBand.text}
+                {page.contactBand.text}
               </p>
             )}
-            {homePage.contactBand.cta && (
-              <Link
-                href={
-                  String(homePage.contactBand.cta.linkType) === "external"
-                    ? homePage.contactBand.cta.externalUrl || ""
-                    : "/contact"
-                }
+            {page.contactBand.cta && (
+              <AppLink
+                link={page.contactBand.cta}
                 className="inline-block bg-accent text-black px-8 py-3 font-semibold hover:bg-yellow-500 transition-colors"
               >
-                {homePage.contactBand.cta.label}
-              </Link>
+                {page.contactBand.cta.label}
+              </AppLink>
             )}
           </div>
         </section>

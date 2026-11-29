@@ -87,8 +87,18 @@ export const portableText = {
             fields: [
               {
                 name: 'href',
-                type: 'url',
-                title: 'URL',
+                type: 'string',
+                title: 'URL or path',
+                validation: (rule: any) =>
+                  rule
+                    .required()
+                    .custom((value: string) => {
+                      if (!value) return true
+                      const url = value.trim()
+                      if (url.startsWith('/') || url.startsWith('#')) return true
+                      if (/^(https?|mailto|tel):/.test(url)) return true
+                      return 'Must be a full URL (http/https/mailto/tel), a path starting with /, or an anchor starting with #'
+                    }),
               },
             ],
           },
@@ -103,7 +113,6 @@ export const portableText = {
           name: 'alt',
           type: 'string',
           title: 'Alt Text',
-          validation: (rule) => rule.required(),
         }),
         defineField({
           name: 'caption',

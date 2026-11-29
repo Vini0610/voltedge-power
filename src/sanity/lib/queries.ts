@@ -1,8 +1,16 @@
 import { defineQuery } from 'next-sanity'
 
+const IMAGE_FRAGMENT = `{
+  crop,
+  hotspot,
+  alt,
+  asset->{_id, url, metadata{lqip, dimensions}}
+}`
+
 export const SETTINGS_QUERY = defineQuery(`
   *[_type == "siteSettings"][0] {
     ...,
+    logo ${IMAGE_FRAGMENT},
     navItems[] {
       ...,
       link {
@@ -23,7 +31,10 @@ export const SETTINGS_QUERY = defineQuery(`
         }
       }
     },
-    defaultSeo
+    defaultSeo {
+      ...,
+      ogImage ${IMAGE_FRAGMENT}
+    }
   }
 `)
 
@@ -31,22 +42,30 @@ export const HOME_PAGE_QUERY = defineQuery(`
   *[_type == "homePage"][0] {
     ...,
     hero {
-      ...,
+      headline,
+      subline,
+      image ${IMAGE_FRAGMENT},
       cta {
-        ...,
+        linkType,
+        label,
+        externalUrl,
         internalRef {
           _type,
-          _id
+          "slug": slug.current
         }
       }
     },
     allInOne {
-      ...,
+      title,
+      text,
+      image ${IMAGE_FRAGMENT},
       cta {
-        ...,
+        linkType,
+        label,
+        externalUrl,
         internalRef {
           _type,
-          _id
+          "slug": slug.current
         }
       }
     },
@@ -57,25 +76,32 @@ export const HOME_PAGE_QUERY = defineQuery(`
     categories[] -> {
       _id,
       title,
-      slug
+      slug,
+      image ${IMAGE_FRAGMENT}
     },
     featuredNews[] -> {
       _id,
       title,
       slug,
-      mainImage,
+      mainImage ${IMAGE_FRAGMENT},
       excerpt,
       publishedAt
     },
     contactBand {
       ...,
       cta {
-        ...,
+        linkType,
+        label,
+        externalUrl,
         internalRef {
           _type,
-          _id
+          "slug": slug.current
         }
       }
+    },
+    seo {
+      ...,
+      ogImage ${IMAGE_FRAGMENT}
     }
   }
 `)
@@ -87,7 +113,7 @@ export const INDUSTRY_CATEGORIES_WITH_INDUSTRIES_QUERY = defineQuery(`
     title,
     slug,
     summary,
-    image,
+    image ${IMAGE_FRAGMENT},
     order,
     "industries": *[_type == "industry" && category._ref == ^._id] | order(title asc) {
       _id,
@@ -95,7 +121,7 @@ export const INDUSTRY_CATEGORIES_WITH_INDUSTRIES_QUERY = defineQuery(`
       title,
       slug,
       summary,
-      heroImage,
+      heroImage ${IMAGE_FRAGMENT},
       featured
     }
   }
@@ -104,6 +130,7 @@ export const INDUSTRY_CATEGORIES_WITH_INDUSTRIES_QUERY = defineQuery(`
 export const INDUSTRY_BY_SLUG_QUERY = defineQuery(`
   *[_type == "industry" && slug.current == $slug][0] {
     ...,
+    heroImage ${IMAGE_FRAGMENT},
     category -> {
       _id,
       title,
@@ -112,7 +139,12 @@ export const INDUSTRY_BY_SLUG_QUERY = defineQuery(`
     relatedServices[] -> {
       _id,
       title,
-      slug
+      slug,
+      image ${IMAGE_FRAGMENT}
+    },
+    seo {
+      ...,
+      ogImage ${IMAGE_FRAGMENT}
     }
   }`)
 
@@ -123,17 +155,22 @@ export const SERVICES_LIST_QUERY = defineQuery(`
     title,
     slug,
     summary,
-    image
+    image ${IMAGE_FRAGMENT}
   }
 `)
 
 export const SERVICE_BY_SLUG_QUERY = defineQuery(`
   *[_type == "service" && slug.current == $slug][0] {
     ...,
+    image ${IMAGE_FRAGMENT},
     "usedBy": *[_type == "industry" && references(^._id)] {
       _id,
       title,
       slug
+    },
+    seo {
+      ...,
+      ogImage ${IMAGE_FRAGMENT}
     }
   }
 `)
@@ -146,7 +183,7 @@ export const POSTS_LIST_QUERY = defineQuery(`
     slug,
     excerpt,
     publishedAt,
-    mainImage,
+    mainImage ${IMAGE_FRAGMENT},
     featured
   }
 `)
@@ -154,12 +191,17 @@ export const POSTS_LIST_QUERY = defineQuery(`
 export const POST_BY_SLUG_QUERY = defineQuery(`
   *[_type == "post" && slug.current == $slug][0] {
     ...,
+    mainImage ${IMAGE_FRAGMENT},
     author -> {
       _id,
       name,
       role,
-      photo,
+      photo ${IMAGE_FRAGMENT},
       bio
+    },
+    seo {
+      ...,
+      ogImage ${IMAGE_FRAGMENT}
     }
   }
 `)

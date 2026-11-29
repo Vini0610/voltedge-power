@@ -644,7 +644,7 @@ export type AllSanitySchemaTypes =
 
 // Source: src/sanity/lib/queries.ts
 // Variable: SETTINGS_QUERY
-// Query: *[_type == "siteSettings"][0]
+// Query: *[_type == "siteSettings"][0] {    ...,    logo {  crop,  hotspot,  alt,  asset->{_id, url, metadata{lqip, dimensions}}},    navItems[] {      ...,      link {        ...,        internalRef {          _type,          "slug": slug.current        }      }    },    footerColumns[] {      ...,      links[] {        ...,        internalRef {          _type,          "slug": slug.current        }      }    },    defaultSeo {      ...,      ogImage {  crop,  hotspot,  alt,  asset->{_id, url, metadata{lqip, dimensions}}}    }  }
 export type SETTINGS_QUERY_RESULT = {
   _id: string;
   _type: "siteSettings";
@@ -652,13 +652,19 @@ export type SETTINGS_QUERY_RESULT = {
   _updatedAt: string;
   _rev: string;
   title?: string;
-  logo?: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    _type: "image";
-  };
+  logo: {
+    crop: SanityImageCrop | null;
+    hotspot: SanityImageHotspot | null;
+    alt: null;
+    asset: {
+      _id: string;
+      url: string | null;
+      metadata: {
+        lqip: string | null;
+        dimensions: SanityImageDimensions | null;
+      } | null;
+    } | null;
+  } | null;
   phone?: string;
   email?: string;
   social?: Array<{
@@ -667,28 +673,61 @@ export type SETTINGS_QUERY_RESULT = {
     _type: "socialLink";
     _key: string;
   }>;
-  navItems?: Array<{
+  navItems: Array<{
     label?: string;
-    link?: Link;
+    link: {
+      _type: "link";
+      label?: string;
+      linkType?: "external" | "internal";
+      internalRef: {
+        _type: "reference";
+        slug: null;
+      } | null;
+      externalUrl?: string;
+    } | null;
     _type: "navItem";
     _key: string;
-  }>;
-  footerColumns?: Array<{
+  }> | null;
+  footerColumns: Array<{
     title?: string;
-    links?: Array<
-      {
-        _key: string;
-      } & Link
-    >;
+    links: Array<{
+      _key: string;
+      _type: "link";
+      label?: string;
+      linkType?: "external" | "internal";
+      internalRef: {
+        _type: "reference";
+        slug: null;
+      } | null;
+      externalUrl?: string;
+    }> | null;
     _type: "footerColumn";
     _key: string;
-  }>;
-  defaultSeo?: Seo;
+  }> | null;
+  defaultSeo: {
+    _type: "seo";
+    metaTitle?: string;
+    metaDescription?: string;
+    ogImage: {
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+      alt: null;
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          lqip: string | null;
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+    } | null;
+    noIndex?: boolean;
+  } | null;
 } | null;
 
 // Source: src/sanity/lib/queries.ts
 // Variable: HOME_PAGE_QUERY
-// Query: *[_type == "homePage"][0] {    ...,    hero {      ...,      cta {        ...,        internalRef {          _type,          _id        }      }    },    allInOne {      ...,      cta {        ...,        internalRef {          _type,          _id        }      }    },    roadmapSteps[] {      ...,      "ref": ref->    },    categories[] -> {      _id,      title,      slug    },    featuredNews[] -> {      _id,      title,      slug,      mainImage,      excerpt,      publishedAt    },    contactBand {      ...,      cta {        ...,        internalRef {          _type,          _id        }      }    }  }
+// Query: *[_type == "homePage"][0] {    ...,    hero {      headline,      subline,      image {  crop,  hotspot,  alt,  asset->{_id, url, metadata{lqip, dimensions}}},      cta {        linkType,        label,        externalUrl,        internalRef {          _type,          "slug": slug.current        }      }    },    allInOne {      title,      text,      image {  crop,  hotspot,  alt,  asset->{_id, url, metadata{lqip, dimensions}}},      cta {        linkType,        label,        externalUrl,        internalRef {          _type,          "slug": slug.current        }      }    },    roadmapSteps[] {      ...,      "ref": ref->    },    categories[] -> {      _id,      title,      slug,      image {  crop,  hotspot,  alt,  asset->{_id, url, metadata{lqip, dimensions}}}    },    featuredNews[] -> {      _id,      title,      slug,      mainImage {  crop,  hotspot,  alt,  asset->{_id, url, metadata{lqip, dimensions}}},      excerpt,      publishedAt    },    contactBand {      ...,      cta {        linkType,        label,        externalUrl,        internalRef {          _type,          "slug": slug.current        }      }    },    seo {      ...,      ogImage {  crop,  hotspot,  alt,  asset->{_id, url, metadata{lqip, dimensions}}}    }  }
 export type HOME_PAGE_QUERY_RESULT = {
   _id: string;
   _type: "homePage";
@@ -696,47 +735,55 @@ export type HOME_PAGE_QUERY_RESULT = {
   _updatedAt: string;
   _rev: string;
   hero: {
-    _type: "hero";
-    headline?: string;
-    subline?: string;
-    image?: {
-      asset?: SanityImageAssetReference;
-      media?: unknown;
-      hotspot?: SanityImageHotspot;
-      crop?: SanityImageCrop;
-      _type: "image";
-    };
+    headline: string | null;
+    subline: string | null;
+    image: {
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+      alt: null;
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          lqip: string | null;
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+    } | null;
     cta: {
-      _type: "cta";
-      label?: string;
-      linkType?: "external" | "internal";
+      linkType: "external" | "internal" | null;
+      label: string | null;
+      externalUrl: string | null;
       internalRef: {
         _type: "reference";
-        _id: null;
+        slug: null;
       } | null;
-      externalUrl?: string;
     } | null;
   } | null;
   allInOne: {
-    _type: "allInOne";
-    title?: string;
-    text?: string;
-    image?: {
-      asset?: SanityImageAssetReference;
-      media?: unknown;
-      hotspot?: SanityImageHotspot;
-      crop?: SanityImageCrop;
-      _type: "image";
-    };
+    title: string | null;
+    text: string | null;
+    image: {
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+      alt: null;
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          lqip: string | null;
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+    } | null;
     cta: {
-      _type: "cta";
-      label?: string;
-      linkType?: "external" | "internal";
+      linkType: "external" | "internal" | null;
+      label: string | null;
+      externalUrl: string | null;
       internalRef: {
         _type: "reference";
-        _id: null;
+        slug: null;
       } | null;
-      externalUrl?: string;
     } | null;
   } | null;
   roadmapSteps: Array<{
@@ -796,17 +843,36 @@ export type HOME_PAGE_QUERY_RESULT = {
     _id: string;
     title: string | null;
     slug: Slug | null;
+    image: {
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+      alt: null;
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          lqip: string | null;
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+    } | null;
   }> | null;
   featuredNews: Array<{
     _id: string;
     title: string | null;
     slug: Slug | null;
     mainImage: {
-      asset?: SanityImageAssetReference;
-      media?: unknown;
-      hotspot?: SanityImageHotspot;
-      crop?: SanityImageCrop;
-      _type: "image";
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+      alt: null;
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          lqip: string | null;
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
     } | null;
     excerpt: string | null;
     publishedAt: string | null;
@@ -816,22 +882,39 @@ export type HOME_PAGE_QUERY_RESULT = {
     title?: string;
     text?: string;
     cta: {
-      _type: "cta";
-      label?: string;
-      linkType?: "external" | "internal";
+      linkType: "external" | "internal" | null;
+      label: string | null;
+      externalUrl: string | null;
       internalRef: {
         _type: "reference";
-        _id: null;
+        slug: null;
       } | null;
-      externalUrl?: string;
     } | null;
   } | null;
-  seo?: Seo;
+  seo: {
+    _type: "seo";
+    metaTitle?: string;
+    metaDescription?: string;
+    ogImage: {
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+      alt: null;
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          lqip: string | null;
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+    } | null;
+    noIndex?: boolean;
+  } | null;
 } | null;
 
 // Source: src/sanity/lib/queries.ts
 // Variable: INDUSTRY_CATEGORIES_WITH_INDUSTRIES_QUERY
-// Query: *[_type == "industryCategory"] | order(order asc) {    _id,    _type,    title,    slug,    summary,    image,    order,    "industries": *[_type == "industry" && category._ref == ^._id] | order(title asc) {      _id,      _type,      title,      slug,      summary,      heroImage,      featured    }  }
+// Query: *[_type == "industryCategory"] | order(order asc) {    _id,    _type,    title,    slug,    summary,    image {  crop,  hotspot,  alt,  asset->{_id, url, metadata{lqip, dimensions}}},    order,    "industries": *[_type == "industry" && category._ref == ^._id] | order(title asc) {      _id,      _type,      title,      slug,      summary,      heroImage {  crop,  hotspot,  alt,  asset->{_id, url, metadata{lqip, dimensions}}},      featured    }  }
 export type INDUSTRY_CATEGORIES_WITH_INDUSTRIES_QUERY_RESULT = Array<{
   _id: string;
   _type: "industryCategory";
@@ -839,11 +922,17 @@ export type INDUSTRY_CATEGORIES_WITH_INDUSTRIES_QUERY_RESULT = Array<{
   slug: Slug | null;
   summary: string | null;
   image: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    _type: "image";
+    crop: SanityImageCrop | null;
+    hotspot: SanityImageHotspot | null;
+    alt: null;
+    asset: {
+      _id: string;
+      url: string | null;
+      metadata: {
+        lqip: string | null;
+        dimensions: SanityImageDimensions | null;
+      } | null;
+    } | null;
   } | null;
   order: number | null;
   industries: Array<{
@@ -853,11 +942,17 @@ export type INDUSTRY_CATEGORIES_WITH_INDUSTRIES_QUERY_RESULT = Array<{
     slug: Slug | null;
     summary: string | null;
     heroImage: {
-      asset?: SanityImageAssetReference;
-      media?: unknown;
-      hotspot?: SanityImageHotspot;
-      crop?: SanityImageCrop;
-      _type: "image";
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+      alt: null;
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          lqip: string | null;
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
     } | null;
     featured: boolean | null;
   }>;
@@ -865,7 +960,7 @@ export type INDUSTRY_CATEGORIES_WITH_INDUSTRIES_QUERY_RESULT = Array<{
 
 // Source: src/sanity/lib/queries.ts
 // Variable: INDUSTRY_BY_SLUG_QUERY
-// Query: *[_type == "industry" && slug.current == $slug][0] {    ...,    category -> {      _id,      title,      slug    },    relatedServices[] -> {      _id,      title,      slug    }  }
+// Query: *[_type == "industry" && slug.current == $slug][0] {    ...,    heroImage {  crop,  hotspot,  alt,  asset->{_id, url, metadata{lqip, dimensions}}},    category -> {      _id,      title,      slug    },    relatedServices[] -> {      _id,      title,      slug,      image {  crop,  hotspot,  alt,  asset->{_id, url, metadata{lqip, dimensions}}}    },    seo {      ...,      ogImage {  crop,  hotspot,  alt,  asset->{_id, url, metadata{lqip, dimensions}}}    }  }
 export type INDUSTRY_BY_SLUG_QUERY_RESULT = {
   _id: string;
   _type: "industry";
@@ -880,13 +975,19 @@ export type INDUSTRY_BY_SLUG_QUERY_RESULT = {
     slug: Slug | null;
   } | null;
   summary?: string;
-  heroImage?: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    _type: "image";
-  };
+  heroImage: {
+    crop: SanityImageCrop | null;
+    hotspot: SanityImageHotspot | null;
+    alt: null;
+    asset: {
+      _id: string;
+      url: string | null;
+      metadata: {
+        lqip: string | null;
+        dimensions: SanityImageDimensions | null;
+      } | null;
+    } | null;
+  } | null;
   body?: Array<
     | {
         children?: Array<{
@@ -921,14 +1022,45 @@ export type INDUSTRY_BY_SLUG_QUERY_RESULT = {
     _id: string;
     title: string | null;
     slug: Slug | null;
+    image: {
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+      alt: null;
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          lqip: string | null;
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+    } | null;
   }> | null;
   featured?: boolean;
-  seo?: Seo;
+  seo: {
+    _type: "seo";
+    metaTitle?: string;
+    metaDescription?: string;
+    ogImage: {
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+      alt: null;
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          lqip: string | null;
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+    } | null;
+    noIndex?: boolean;
+  } | null;
 } | null;
 
 // Source: src/sanity/lib/queries.ts
 // Variable: SERVICES_LIST_QUERY
-// Query: *[_type == "service"] | order(title asc) {    _id,    _type,    title,    slug,    summary,    image  }
+// Query: *[_type == "service"] | order(title asc) {    _id,    _type,    title,    slug,    summary,    image {  crop,  hotspot,  alt,  asset->{_id, url, metadata{lqip, dimensions}}}  }
 export type SERVICES_LIST_QUERY_RESULT = Array<{
   _id: string;
   _type: "service";
@@ -936,17 +1068,23 @@ export type SERVICES_LIST_QUERY_RESULT = Array<{
   slug: Slug | null;
   summary: string | null;
   image: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    _type: "image";
+    crop: SanityImageCrop | null;
+    hotspot: SanityImageHotspot | null;
+    alt: null;
+    asset: {
+      _id: string;
+      url: string | null;
+      metadata: {
+        lqip: string | null;
+        dimensions: SanityImageDimensions | null;
+      } | null;
+    } | null;
   } | null;
 }>;
 
 // Source: src/sanity/lib/queries.ts
 // Variable: SERVICE_BY_SLUG_QUERY
-// Query: *[_type == "service" && slug.current == $slug][0] {    ...,    "usedBy": *[_type == "industry" && references(^._id)] {      _id,      title,      slug    }  }
+// Query: *[_type == "service" && slug.current == $slug][0] {    ...,    image {  crop,  hotspot,  alt,  asset->{_id, url, metadata{lqip, dimensions}}},    "usedBy": *[_type == "industry" && references(^._id)] {      _id,      title,      slug    },    seo {      ...,      ogImage {  crop,  hotspot,  alt,  asset->{_id, url, metadata{lqip, dimensions}}}    }  }
 export type SERVICE_BY_SLUG_QUERY_RESULT = {
   _id: string;
   _type: "service";
@@ -956,13 +1094,19 @@ export type SERVICE_BY_SLUG_QUERY_RESULT = {
   title?: string;
   slug?: Slug;
   summary?: string;
-  image?: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    _type: "image";
-  };
+  image: {
+    crop: SanityImageCrop | null;
+    hotspot: SanityImageHotspot | null;
+    alt: null;
+    asset: {
+      _id: string;
+      url: string | null;
+      metadata: {
+        lqip: string | null;
+        dimensions: SanityImageDimensions | null;
+      } | null;
+    } | null;
+  } | null;
   body?: Array<
     | {
         children?: Array<{
@@ -993,7 +1137,25 @@ export type SERVICE_BY_SLUG_QUERY_RESULT = {
         _key: string;
       }
   >;
-  seo?: Seo;
+  seo: {
+    _type: "seo";
+    metaTitle?: string;
+    metaDescription?: string;
+    ogImage: {
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+      alt: null;
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          lqip: string | null;
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+    } | null;
+    noIndex?: boolean;
+  } | null;
   usedBy: Array<{
     _id: string;
     title: string | null;
@@ -1003,7 +1165,7 @@ export type SERVICE_BY_SLUG_QUERY_RESULT = {
 
 // Source: src/sanity/lib/queries.ts
 // Variable: POSTS_LIST_QUERY
-// Query: *[_type == "post"] | order(publishedAt desc) {    _id,    _type,    title,    slug,    excerpt,    publishedAt,    mainImage,    featured  }
+// Query: *[_type == "post"] | order(publishedAt desc) {    _id,    _type,    title,    slug,    excerpt,    publishedAt,    mainImage {  crop,  hotspot,  alt,  asset->{_id, url, metadata{lqip, dimensions}}},    featured  }
 export type POSTS_LIST_QUERY_RESULT = Array<{
   _id: string;
   _type: "post";
@@ -1012,18 +1174,24 @@ export type POSTS_LIST_QUERY_RESULT = Array<{
   excerpt: string | null;
   publishedAt: string | null;
   mainImage: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    _type: "image";
+    crop: SanityImageCrop | null;
+    hotspot: SanityImageHotspot | null;
+    alt: null;
+    asset: {
+      _id: string;
+      url: string | null;
+      metadata: {
+        lqip: string | null;
+        dimensions: SanityImageDimensions | null;
+      } | null;
+    } | null;
   } | null;
   featured: boolean | null;
 }>;
 
 // Source: src/sanity/lib/queries.ts
 // Variable: POST_BY_SLUG_QUERY
-// Query: *[_type == "post" && slug.current == $slug][0] {    ...,    author -> {      _id,      name,      role,      photo,      bio    }  }
+// Query: *[_type == "post" && slug.current == $slug][0] {    ...,    mainImage {  crop,  hotspot,  alt,  asset->{_id, url, metadata{lqip, dimensions}}},    author -> {      _id,      name,      role,      photo {  crop,  hotspot,  alt,  asset->{_id, url, metadata{lqip, dimensions}}},      bio    },    seo {      ...,      ogImage {  crop,  hotspot,  alt,  asset->{_id, url, metadata{lqip, dimensions}}}    }  }
 export type POST_BY_SLUG_QUERY_RESULT = {
   _id: string;
   _type: "post";
@@ -1032,13 +1200,19 @@ export type POST_BY_SLUG_QUERY_RESULT = {
   _rev: string;
   title?: string;
   slug?: Slug;
-  mainImage?: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    _type: "image";
-  };
+  mainImage: {
+    crop: SanityImageCrop | null;
+    hotspot: SanityImageHotspot | null;
+    alt: null;
+    asset: {
+      _id: string;
+      url: string | null;
+      metadata: {
+        lqip: string | null;
+        dimensions: SanityImageDimensions | null;
+      } | null;
+    } | null;
+  } | null;
   excerpt?: string;
   body?: Array<
     | {
@@ -1076,41 +1250,117 @@ export type POST_BY_SLUG_QUERY_RESULT = {
     name: string | null;
     role: string | null;
     photo: {
-      asset?: SanityImageAssetReference;
-      media?: unknown;
-      hotspot?: SanityImageHotspot;
-      crop?: SanityImageCrop;
-      _type: "image";
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+      alt: null;
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          lqip: string | null;
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
     } | null;
     bio: string | null;
   } | null;
   tags?: Array<string>;
   featured?: boolean;
-  seo?: Seo;
+  seo: {
+    _type: "seo";
+    metaTitle?: string;
+    metaDescription?: string;
+    ogImage: {
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+      alt: null;
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          lqip: string | null;
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+    } | null;
+    noIndex?: boolean;
+  } | null;
+} | null;
+
+// Source: src/sanity/lib/queries.ts
+// Variable: LOCATIONS_LIST_QUERY
+// Query: *[_type == "location"] | order(country asc, city asc) {    _id,    _type,    name,    slug,    address,    city,    country,    phone,    email,    services[] -> {      _id,      title    }  }
+export type LOCATIONS_LIST_QUERY_RESULT = Array<{
+  _id: string;
+  _type: "location";
+  name: string | null;
+  slug: Slug | null;
+  address: string | null;
+  city: string | null;
+  country: string | null;
+  phone: string | null;
+  email: string | null;
+  services: Array<{
+    _id: string;
+    title: string | null;
+  }> | null;
+}>;
+
+// Source: src/sanity/lib/queries.ts
+// Variable: LOCATION_BY_SLUG_QUERY
+// Query: *[_type == "location" && slug.current == $slug][0] {    ...,    services[] -> {      _id,      title,      slug    }  }
+export type LOCATION_BY_SLUG_QUERY_RESULT = {
+  _id: string;
+  _type: "location";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  slug?: Slug;
+  address?: string;
+  city?: string;
+  region?: string;
+  country?: string;
+  geo?: Geopoint;
+  phone?: string;
+  email?: string;
+  services: Array<{
+    _id: string;
+    title: string | null;
+    slug: Slug | null;
+  }> | null;
+  hours?: Array<
+    {
+      _key: string;
+    } & Hours
+  >;
 } | null;
 
 // Source: src/sanity/lib/queries.ts
 // Variable: ALL_SLUGS_QUERY
-// Query: {    "industries": *[_type == "industry"].slug.current,    "services": *[_type == "service"].slug.current,    "posts": *[_type == "post"].slug.current,    "industryCategories": *[_type == "industryCategory"].slug.current  }
+// Query: {    "industries": *[_type == "industry"].slug.current,    "services": *[_type == "service"].slug.current,    "posts": *[_type == "post"].slug.current,    "industryCategories": *[_type == "industryCategory"].slug.current,    "locations": *[_type == "location"].slug.current  }
 export type ALL_SLUGS_QUERY_RESULT = {
   industries: Array<string | null>;
   services: Array<string | null>;
   posts: Array<string | null>;
   industryCategories: Array<string | null>;
+  locations: Array<string | null>;
 };
 
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '\n  *[_type == "siteSettings"][0]\n': SETTINGS_QUERY_RESULT;
-    '\n  *[_type == "homePage"][0] {\n    ...,\n    hero {\n      ...,\n      cta {\n        ...,\n        internalRef {\n          _type,\n          _id\n        }\n      }\n    },\n    allInOne {\n      ...,\n      cta {\n        ...,\n        internalRef {\n          _type,\n          _id\n        }\n      }\n    },\n    roadmapSteps[] {\n      ...,\n      "ref": ref->\n    },\n    categories[] -> {\n      _id,\n      title,\n      slug\n    },\n    featuredNews[] -> {\n      _id,\n      title,\n      slug,\n      mainImage,\n      excerpt,\n      publishedAt\n    },\n    contactBand {\n      ...,\n      cta {\n        ...,\n        internalRef {\n          _type,\n          _id\n        }\n      }\n    }\n  }\n': HOME_PAGE_QUERY_RESULT;
-    '\n  *[_type == "industryCategory"] | order(order asc) {\n    _id,\n    _type,\n    title,\n    slug,\n    summary,\n    image,\n    order,\n    "industries": *[_type == "industry" && category._ref == ^._id] | order(title asc) {\n      _id,\n      _type,\n      title,\n      slug,\n      summary,\n      heroImage,\n      featured\n    }\n  }\n': INDUSTRY_CATEGORIES_WITH_INDUSTRIES_QUERY_RESULT;
-    '\n  *[_type == "industry" && slug.current == $slug][0] {\n    ...,\n    category -> {\n      _id,\n      title,\n      slug\n    },\n    relatedServices[] -> {\n      _id,\n      title,\n      slug\n    }\n  }\n': INDUSTRY_BY_SLUG_QUERY_RESULT;
-    '\n  *[_type == "service"] | order(title asc) {\n    _id,\n    _type,\n    title,\n    slug,\n    summary,\n    image\n  }\n': SERVICES_LIST_QUERY_RESULT;
-    '\n  *[_type == "service" && slug.current == $slug][0] {\n    ...,\n    "usedBy": *[_type == "industry" && references(^._id)] {\n      _id,\n      title,\n      slug\n    }\n  }\n': SERVICE_BY_SLUG_QUERY_RESULT;
-    '\n  *[_type == "post"] | order(publishedAt desc) {\n    _id,\n    _type,\n    title,\n    slug,\n    excerpt,\n    publishedAt,\n    mainImage,\n    featured\n  }\n': POSTS_LIST_QUERY_RESULT;
-    '\n  *[_type == "post" && slug.current == $slug][0] {\n    ...,\n    author -> {\n      _id,\n      name,\n      role,\n      photo,\n      bio\n    }\n  }\n': POST_BY_SLUG_QUERY_RESULT;
-    '\n  {\n    "industries": *[_type == "industry"].slug.current,\n    "services": *[_type == "service"].slug.current,\n    "posts": *[_type == "post"].slug.current,\n    "industryCategories": *[_type == "industryCategory"].slug.current\n  }\n': ALL_SLUGS_QUERY_RESULT;
+    '\n  *[_type == "siteSettings"][0] {\n    ...,\n    logo {\n  crop,\n  hotspot,\n  alt,\n  asset->{_id, url, metadata{lqip, dimensions}}\n},\n    navItems[] {\n      ...,\n      link {\n        ...,\n        internalRef {\n          _type,\n          "slug": slug.current\n        }\n      }\n    },\n    footerColumns[] {\n      ...,\n      links[] {\n        ...,\n        internalRef {\n          _type,\n          "slug": slug.current\n        }\n      }\n    },\n    defaultSeo {\n      ...,\n      ogImage {\n  crop,\n  hotspot,\n  alt,\n  asset->{_id, url, metadata{lqip, dimensions}}\n}\n    }\n  }\n': SETTINGS_QUERY_RESULT;
+    '\n  *[_type == "homePage"][0] {\n    ...,\n    hero {\n      headline,\n      subline,\n      image {\n  crop,\n  hotspot,\n  alt,\n  asset->{_id, url, metadata{lqip, dimensions}}\n},\n      cta {\n        linkType,\n        label,\n        externalUrl,\n        internalRef {\n          _type,\n          "slug": slug.current\n        }\n      }\n    },\n    allInOne {\n      title,\n      text,\n      image {\n  crop,\n  hotspot,\n  alt,\n  asset->{_id, url, metadata{lqip, dimensions}}\n},\n      cta {\n        linkType,\n        label,\n        externalUrl,\n        internalRef {\n          _type,\n          "slug": slug.current\n        }\n      }\n    },\n    roadmapSteps[] {\n      ...,\n      "ref": ref->\n    },\n    categories[] -> {\n      _id,\n      title,\n      slug,\n      image {\n  crop,\n  hotspot,\n  alt,\n  asset->{_id, url, metadata{lqip, dimensions}}\n}\n    },\n    featuredNews[] -> {\n      _id,\n      title,\n      slug,\n      mainImage {\n  crop,\n  hotspot,\n  alt,\n  asset->{_id, url, metadata{lqip, dimensions}}\n},\n      excerpt,\n      publishedAt\n    },\n    contactBand {\n      ...,\n      cta {\n        linkType,\n        label,\n        externalUrl,\n        internalRef {\n          _type,\n          "slug": slug.current\n        }\n      }\n    },\n    seo {\n      ...,\n      ogImage {\n  crop,\n  hotspot,\n  alt,\n  asset->{_id, url, metadata{lqip, dimensions}}\n}\n    }\n  }\n': HOME_PAGE_QUERY_RESULT;
+    '\n  *[_type == "industryCategory"] | order(order asc) {\n    _id,\n    _type,\n    title,\n    slug,\n    summary,\n    image {\n  crop,\n  hotspot,\n  alt,\n  asset->{_id, url, metadata{lqip, dimensions}}\n},\n    order,\n    "industries": *[_type == "industry" && category._ref == ^._id] | order(title asc) {\n      _id,\n      _type,\n      title,\n      slug,\n      summary,\n      heroImage {\n  crop,\n  hotspot,\n  alt,\n  asset->{_id, url, metadata{lqip, dimensions}}\n},\n      featured\n    }\n  }\n': INDUSTRY_CATEGORIES_WITH_INDUSTRIES_QUERY_RESULT;
+    '\n  *[_type == "industry" && slug.current == $slug][0] {\n    ...,\n    heroImage {\n  crop,\n  hotspot,\n  alt,\n  asset->{_id, url, metadata{lqip, dimensions}}\n},\n    category -> {\n      _id,\n      title,\n      slug\n    },\n    relatedServices[] -> {\n      _id,\n      title,\n      slug,\n      image {\n  crop,\n  hotspot,\n  alt,\n  asset->{_id, url, metadata{lqip, dimensions}}\n}\n    },\n    seo {\n      ...,\n      ogImage {\n  crop,\n  hotspot,\n  alt,\n  asset->{_id, url, metadata{lqip, dimensions}}\n}\n    }\n  }': INDUSTRY_BY_SLUG_QUERY_RESULT;
+    '\n  *[_type == "service"] | order(title asc) {\n    _id,\n    _type,\n    title,\n    slug,\n    summary,\n    image {\n  crop,\n  hotspot,\n  alt,\n  asset->{_id, url, metadata{lqip, dimensions}}\n}\n  }\n': SERVICES_LIST_QUERY_RESULT;
+    '\n  *[_type == "service" && slug.current == $slug][0] {\n    ...,\n    image {\n  crop,\n  hotspot,\n  alt,\n  asset->{_id, url, metadata{lqip, dimensions}}\n},\n    "usedBy": *[_type == "industry" && references(^._id)] {\n      _id,\n      title,\n      slug\n    },\n    seo {\n      ...,\n      ogImage {\n  crop,\n  hotspot,\n  alt,\n  asset->{_id, url, metadata{lqip, dimensions}}\n}\n    }\n  }\n': SERVICE_BY_SLUG_QUERY_RESULT;
+    '\n  *[_type == "post"] | order(publishedAt desc) {\n    _id,\n    _type,\n    title,\n    slug,\n    excerpt,\n    publishedAt,\n    mainImage {\n  crop,\n  hotspot,\n  alt,\n  asset->{_id, url, metadata{lqip, dimensions}}\n},\n    featured\n  }\n': POSTS_LIST_QUERY_RESULT;
+    '\n  *[_type == "post" && slug.current == $slug][0] {\n    ...,\n    mainImage {\n  crop,\n  hotspot,\n  alt,\n  asset->{_id, url, metadata{lqip, dimensions}}\n},\n    author -> {\n      _id,\n      name,\n      role,\n      photo {\n  crop,\n  hotspot,\n  alt,\n  asset->{_id, url, metadata{lqip, dimensions}}\n},\n      bio\n    },\n    seo {\n      ...,\n      ogImage {\n  crop,\n  hotspot,\n  alt,\n  asset->{_id, url, metadata{lqip, dimensions}}\n}\n    }\n  }\n': POST_BY_SLUG_QUERY_RESULT;
+    '\n  *[_type == "location"] | order(country asc, city asc) {\n    _id,\n    _type,\n    name,\n    slug,\n    address,\n    city,\n    country,\n    phone,\n    email,\n    services[] -> {\n      _id,\n      title\n    }\n  }\n': LOCATIONS_LIST_QUERY_RESULT;
+    '\n  *[_type == "location" && slug.current == $slug][0] {\n    ...,\n    services[] -> {\n      _id,\n      title,\n      slug\n    }\n  }\n': LOCATION_BY_SLUG_QUERY_RESULT;
+    '\n  {\n    "industries": *[_type == "industry"].slug.current,\n    "services": *[_type == "service"].slug.current,\n    "posts": *[_type == "post"].slug.current,\n    "industryCategories": *[_type == "industryCategory"].slug.current,\n    "locations": *[_type == "location"].slug.current\n  }\n': ALL_SLUGS_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

@@ -16,7 +16,7 @@ async function SiteChromeContent({ children }: SiteChromeProps) {
     'use cache';
     const { data: settings } = await sanityFetch({
         query: SETTINGS_QUERY,
-        stega: true,
+        stega: false,
         perspective: 'published',
     });
 

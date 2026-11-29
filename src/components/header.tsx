@@ -1,23 +1,8 @@
 import Link from "next/link";
+import { AppLink } from "./app-link";
 import type { SiteSettings } from "../../sanity.types";
 
 export function Header({ settings }: { settings: SiteSettings | null }) {
-  const getHref = (link: any) => {
-    if (link.linkType === "external") {
-      return link.externalUrl || "";
-    }
-    if (link.internalRef?._type === "industry") {
-      return `/industries/${link.internalRef.slug || ""}`;
-    }
-    if (link.internalRef?._type === "service") {
-      return `/services/${link.internalRef.slug || ""}`;
-    }
-    if (link.internalRef?._type === "post") {
-      return `/news/${link.internalRef.slug || ""}`;
-    }
-    return "/";
-  };
-
   return (
     <header className="border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
@@ -27,25 +12,17 @@ export function Header({ settings }: { settings: SiteSettings | null }) {
 
         <nav className="hidden md:flex gap-8">
           {settings?.navItems?.map((item: any) => (
-            <Link
+            <AppLink
               key={item.label}
-              href={getHref(item.link)}
-              target={
-                item.link.linkType === "external" ? "_blank" : undefined
-              }
-              rel={
-                item.link.linkType === "external"
-                  ? "noopener noreferrer"
-                  : undefined
-              }
+              link={item.link}
               className="text-sm hover:text-accent transition-colors"
             >
               {item.label}
-            </Link>
+            </AppLink>
           ))}
         </nav>
 
-       
+
       </div>
     </header>
   );

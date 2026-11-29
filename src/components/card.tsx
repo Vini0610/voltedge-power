@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SanityImage } from "./sanity-image";
 
 interface CardProps {
   href: string;
@@ -10,7 +11,15 @@ interface CardProps {
 export function Card({ href, title, summary, image }: CardProps) {
   return (
     <Link href={href} className="group">
-      <div className="mb-4 h-48 bg-gray-300 rounded group-hover:bg-gray-400 transition-colors"></div>
+      <div className="mb-4 h-48 rounded overflow-hidden">
+        <SanityImage
+          src={image}
+          width={400}
+          height={240}
+          alt={image?.alt || title}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+        />
+      </div>
       <h3 className="text-lg font-semibold group-hover:text-accent transition-colors">
         {title}
       </h3>

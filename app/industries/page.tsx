@@ -20,7 +20,7 @@ async function IndustriesCached() {
   'use cache';
   const { data: categories } = await sanityFetch({
     query: INDUSTRY_CATEGORIES_WITH_INDUSTRIES_QUERY,
-    stega: true,
+    stega: false,
     perspective: 'published',
   });
 
@@ -44,6 +44,7 @@ async function IndustriesCached() {
                     href={`/industries/${industry.slug.current}`}
                     title={industry.title}
                     summary={industry.summary}
+                    image={industry.heroImage}
                   />
                 ))}
               </div>

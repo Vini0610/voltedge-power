@@ -69,7 +69,7 @@ export const service = defineType({
           type: 'image',
           options: {hotspot: true},
           fields: [
-            defineField({name: 'alt', type: 'string', title: 'Alt Text', validation: (rule) => rule.required()}),
+            defineField({name: 'alt', type: 'string', title: 'Alt Text'}),
             defineField({name: 'caption', type: 'string', title: 'Caption'}),
           ],
         },

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { SanityImage } from "./sanity-image";
 
 interface Industry {
   _id: string;
@@ -56,7 +57,15 @@ export function CategoriesAccordion({
                     href={`/industries/${industry.slug.current}`}
                     className="group"
                   >
-                    <div className="mb-2 h-32 bg-gray-300 rounded"></div>
+                    <div className="mb-2 h-32 rounded overflow-hidden">
+                      <SanityImage
+                        src={industry.heroImage}
+                        width={400}
+                        height={128}
+                        alt={industry.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                      />
+                    </div>
                     <h4 className="font-semibold group-hover:text-accent transition-colors">
                       {industry.title}
                     </h4>

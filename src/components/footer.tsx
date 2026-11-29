@@ -1,23 +1,7 @@
-import Link from "next/link";
+import { AppLink } from "./app-link";
 import type { SiteSettings } from "../../sanity.types";
 
 export function Footer({ settings }: { settings: SiteSettings | null }) {
-  const getHref = (link: any) => {
-    if (link.linkType === "external") {
-      return link.externalUrl || "";
-    }
-    if (link.internalRef?._type === "industry") {
-      return `/industries/${link.label?.toLowerCase().replace(/\s+/g, "-") || ""}`;
-    }
-    if (link.internalRef?._type === "service") {
-      return `/services/${link.label?.toLowerCase().replace(/\s+/g, "-") || ""}`;
-    }
-    if (link.internalRef?._type === "post") {
-      return `/news/${link.label?.toLowerCase().replace(/\s+/g, "-") || ""}`;
-    }
-    return "/";
-  };
-
   return (
     <footer className="border-t border-gray-200 bg-black text-white mt-20">
       <div className="max-w-7xl mx-auto px-6 py-12">
@@ -28,20 +12,12 @@ export function Footer({ settings }: { settings: SiteSettings | null }) {
               <ul className="space-y-2">
                 {column.links?.map((link: any) => (
                   <li key={link.label}>
-                    <Link
-                      href={getHref(link)}
-                      target={
-                        link.linkType === "external" ? "_blank" : undefined
-                      }
-                      rel={
-                        link.linkType === "external"
-                          ? "noopener noreferrer"
-                          : undefined
-                      }
+                    <AppLink
+                      link={link}
                       className="text-sm text-gray-400 hover:text-accent transition-colors"
                     >
                       {link.label}
-                    </Link>
+                    </AppLink>
                   </li>
                 ))}
               </ul>

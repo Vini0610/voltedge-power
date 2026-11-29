@@ -20,7 +20,7 @@ async function ServicesCached() {
   'use cache';
   const { data: services } = await sanityFetch({
     query: SERVICES_LIST_QUERY,
-    stega: true,
+    stega: false,
     perspective: 'published',
   });
 
@@ -41,6 +41,7 @@ async function ServicesCached() {
                 href={`/services/${service.slug.current}`}
                 title={service.title}
                 summary={service.summary}
+                image={service.image}
               />
             ))}
           </div>

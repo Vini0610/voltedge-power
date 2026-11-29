@@ -1,4 +1,35 @@
 import { PortableText } from "@portabletext/react";
+import { resolveLink } from "@/lib/resolveLink";
+import Link from "next/link";
+import { SanityImage } from "./sanity-image";
+
+function CtaBlockRenderer({ value }: any) {
+  if (!value.cta) return null;
+  const resolved = resolveLink(value.cta);
+  if (!resolved) return null;
+
+  if (resolved.external) {
+    return (
+      <a
+        href={resolved.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-block bg-accent text-black px-6 py-2 font-semibold hover:bg-yellow-500 transition-colors rounded"
+      >
+        {value.cta.label}
+      </a>
+    );
+  }
+
+  return (
+    <Link
+      href={resolved.href}
+      className="inline-block bg-accent text-black px-6 py-2 font-semibold hover:bg-yellow-500 transition-colors rounded"
+    >
+      {value.cta.label}
+    </Link>
+  );
+}
 
 export function PortableTextRenderer({ content }: { content: any[] }) {
   if (!content) return null;
@@ -47,17 +78,41 @@ export function PortableTextRenderer({ content }: { content: any[] }) {
       },
       image: ({ value }: any) => (
         <figure className="my-6">
-          <div className="bg-gray-300 h-64 rounded"></div>
+          <div className="rounded overflow-hidden">
+            <SanityImage
+              src={value}
+              width={800}
+              height={400}
+              alt={value.alt || 'Image'}
+              className="w-full h-auto"
+            />
+          </div>
           {value.caption && <figcaption className="text-sm text-gray-600 mt-2 text-center">{value.caption}</figcaption>}
         </figure>
+      ),
+      ctaBlock: ({ value }: any) => (
+        <div className="my-6">
+          <CtaBlockRenderer value={value} />
+        </div>
       ),
     },
     marks: {
       link: ({ children, value }: any) => {
+        const resolved = resolveLink({ linkType: 'external', externalUrl: value.href });
+        if (!resolved) return <span className="text-accent">{children}</span>;
+
+        if (resolved.external) {
+          return (
+            <a href={resolved.href} className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">
+              {children}
+            </a>
+          );
+        }
+
         return (
-          <a href={value.href} className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">
+          <Link href={resolved.href} className="text-accent hover:underline">
             {children}
-          </a>
+          </Link>
         );
       },
       strong: ({ children }: any) => <strong className="font-bold">{children}</strong>,
