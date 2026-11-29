@@ -16,7 +16,7 @@ export const industry = defineType({
       title: 'Slug',
       type: 'slug',
       options: {source: 'title', maxLength: 96},
-      validation: (rule) => rule.required().unique(),
+      validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'category',

@@ -91,8 +91,7 @@ export const INDUSTRY_BY_SLUG_QUERY = defineQuery(`
       title,
       slug
     }
-  }
-`, { slug: 'string' })
+  }`)
 
 export const SERVICES_LIST_QUERY = defineQuery(`
   *[_type == "service"] | order(title asc) {
@@ -114,7 +113,7 @@ export const SERVICE_BY_SLUG_QUERY = defineQuery(`
       slug
     }
   }
-`, { slug: 'string' })
+`)
 
 export const POSTS_LIST_QUERY = defineQuery(`
   *[_type == "post"] | order(publishedAt desc) {
@@ -140,7 +139,7 @@ export const POST_BY_SLUG_QUERY = defineQuery(`
       bio
     }
   }
-`, { slug: 'string' })
+`)
 
 export const ALL_SLUGS_QUERY = defineQuery(`
   {

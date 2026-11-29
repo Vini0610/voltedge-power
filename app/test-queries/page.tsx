@@ -1,7 +1,18 @@
+import { Suspense } from 'react'
 import { sanityFetch } from '@/sanity/lib/fetch'
 import { INDUSTRY_CATEGORIES_WITH_INDUSTRIES_QUERY, SERVICES_LIST_QUERY } from '@/sanity/lib/queries'
 
-export default async function TestQueriesPage() {
+export default function TestQueriesPage(){
+  return (
+    <Suspense fallback={<p>Loading Sanity data...</p>}>
+      <TestQueries />
+    </Suspense>
+  )
+}
+
+
+async function TestQueries() {
+  
   const categories = await sanityFetch({
     query: INDUSTRY_CATEGORIES_WITH_INDUSTRIES_QUERY,
   })

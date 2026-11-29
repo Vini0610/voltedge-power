@@ -1,5 +1,5 @@
 import {NextStudio} from 'next-sanity/studio'
-import {config} from '@/src/sanity/config'
+import {config} from '@/sanity/config'
 
 export {metadata, viewport} from 'next-sanity/studio'
 

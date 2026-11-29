@@ -1,3 +1,4 @@
+import { LinkParent } from '@/sanity/types/link'
 import {defineField, defineType} from 'sanity'
 
 export const link = defineType({
@@ -35,7 +36,8 @@ export const link = defineType({
       hidden: ({parent}) => parent?.linkType !== 'internal',
       validation: (rule) =>
         rule.custom((value, context) => {
-          if (context.parent?.linkType === 'internal' && !value) {
+          const parent = context.parent as LinkParent | undefined
+          if (parent?.linkType === 'internal' && !value) {
             return 'Select an internal reference'
           }
           return true
@@ -48,7 +50,8 @@ export const link = defineType({
       hidden: ({parent}) => parent?.linkType !== 'external',
       validation: (rule) =>
         rule.custom((value, context) => {
-          if (context.parent?.linkType === 'external' && !value) {
+          const parent = context.parent as LinkParent | undefined
+          if (parent?.linkType === 'external' && !value) {
             return 'Enter an external URL'
           }
           return true

@@ -16,7 +16,7 @@ export const location = defineType({
       title: 'Slug',
       type: 'slug',
       options: {source: 'name', maxLength: 96},
-      validation: (rule) => rule.required().unique(),
+      validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'address',

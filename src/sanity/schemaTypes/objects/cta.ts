@@ -1,4 +1,5 @@
-import {defineField, defineType} from 'sanity'
+import { LinkParent } from '@/sanity/types/link'
+import { defineField, defineType } from 'sanity'
 
 export const cta = defineType({
   name: 'cta',
@@ -17,8 +18,8 @@ export const cta = defineType({
       type: 'string',
       options: {
         list: [
-          {title: 'Internal', value: 'internal'},
-          {title: 'External', value: 'external'},
+          { title: 'Internal', value: 'internal' },
+          { title: 'External', value: 'external' },
         ],
       },
       validation: (rule) => rule.required(),
@@ -28,14 +29,16 @@ export const cta = defineType({
       title: 'Internal Reference',
       type: 'reference',
       to: [
-        {type: 'industry'},
-        {type: 'service'},
-        {type: 'post'},
+        { type: 'industry' },
+        { type: 'service' },
+        { type: 'post' },
       ],
-      hidden: ({parent}) => parent?.linkType !== 'internal',
+      hidden: ({ parent }) => parent?.linkType !== 'internal',
       validation: (rule) =>
         rule.custom((value, context) => {
-          if (context.parent?.linkType === 'internal' && !value) {
+          const parent = context.parent as LinkParent | undefined
+
+          if (parent?.linkType === 'internal' && !value) {
             return 'Select an internal reference'
           }
           return true
@@ -45,10 +48,12 @@ export const cta = defineType({
       name: 'externalUrl',
       title: 'External URL',
       type: 'url',
-      hidden: ({parent}) => parent?.linkType !== 'external',
+      hidden: ({ parent }) => parent?.linkType !== 'external',
       validation: (rule) =>
         rule.custom((value, context) => {
-          if (context.parent?.linkType === 'external' && !value) {
+          const parent = context.parent as LinkParent | undefined
+
+          if (parent?.linkType === 'external' && !value) {
             return 'Enter an external URL'
           }
           return true
@@ -56,8 +61,8 @@ export const cta = defineType({
     }),
   ],
   preview: {
-    select: {label: 'label', linkType: 'linkType'},
-    prepare: ({label, linkType}) => ({
+    select: { label: 'label', linkType: 'linkType' },
+    prepare: ({ label, linkType }) => ({
       title: label,
       subtitle: linkType === 'internal' ? 'Internal Link' : 'External Link',
     }),

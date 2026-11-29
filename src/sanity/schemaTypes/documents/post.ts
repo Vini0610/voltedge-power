@@ -17,7 +17,7 @@ export const post = defineType({
       title: 'Slug',
       type: 'slug',
       options: {source: 'title', maxLength: 96},
-      validation: (rule) => rule.required().unique(),
+      validation: (rule) => rule.required(),
       group: 'content',
     }),
     defineField({
