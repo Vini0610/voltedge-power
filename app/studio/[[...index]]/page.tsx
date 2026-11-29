@@ -1,8 +1,8 @@
-'use client'
-
-import {Studio} from 'sanity'
+import {NextStudio} from 'next-sanity/studio'
 import {config} from '@/src/sanity/config'
 
+export {metadata, viewport} from 'next-sanity/studio'
+
 export default function StudioPage() {
-  return <Studio config={config} />
+  return <NextStudio config={config} />
 }
