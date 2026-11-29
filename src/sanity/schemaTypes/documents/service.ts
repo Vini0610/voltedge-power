@@ -16,7 +16,7 @@ export const service = defineType({
       title: 'Slug',
       type: 'slug',
       options: {source: 'title', maxLength: 96},
-      validation: (rule) => rule.required().unique(),
+      validation: (rule) => rule.required()
     }),
     defineField({
       name: 'summary',
@@ -74,15 +74,6 @@ export const service = defineType({
           ],
         },
       ],
-    }),
-    defineField({
-      name: 'industries',
-      title: 'Industries',
-      type: 'array',
-      of: [{type: 'reference', to: [{type: 'industry'}]}],
-      options: {
-        layout: 'tags',
-      },
     }),
     defineField({
       name: 'seo',

@@ -28,7 +28,7 @@ Documents:
 - homePage (groups Hero|Sections|SEO): hero{headline,subline,image,cta}, allInOne{title,text,image,cta}, roadmapSteps[]{title, ref->service}, categories[]->industryCategory, featuredNews[]->post (max 3, unique), contactBand{title,text,cta}, seo
 - industryCategory: title, slug, summary, image, order
 - industry: title, slug, category->industryCategory (required, strong), summary, heroImage, body(portableText), relatedServices[]->service (unique), featured, seo
-- service: title, slug, summary, image, body, industries[]->industry (weak), seo
+- service: title, slug, summary, image, body, seo
 - post (groups Content|Meta|SEO): title, slug(unique, source title), publishedAt (initialValue now), mainImage (alt required), excerpt<=200, body, author->author, tags string[], featured, seo
 - author: name, role, photo, bio
 - location: name, slug, address, city, region, country, geo(geopoint), phone, email, services[]->service, hours[]{day,open,close}
