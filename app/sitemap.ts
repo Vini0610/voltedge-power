@@ -9,6 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     stega: false,
   });
 
+  const slugData = data as any;
   const baseUrl = "https://voltedge-power.vercel.app";
 
   const routes = [
@@ -38,9 +39,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  if (data?.industries) {
+  if (slugData?.industries) {
     routes.push(
-      ...data.industries
+      ...slugData.industries
         .filter((slug: string | null): slug is string => !!slug)
         .map((slug: string) => ({
           url: `${baseUrl}/industries/${slug}`,
@@ -51,9 +52,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     );
   }
 
-  if (data?.services) {
+  if (slugData?.services) {
     routes.push(
-      ...data.services
+      ...slugData.services
         .filter((slug: string | null): slug is string => !!slug)
         .map((slug: string) => ({
           url: `${baseUrl}/services/${slug}`,
@@ -64,15 +65,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     );
   }
 
-  if (data?.posts) {
+  if (slugData?.posts) {
     routes.push(
-      ...data.posts
+      ...slugData.posts
         .filter((slug: string | null): slug is string => !!slug)
         .map((slug: string) => ({
           url: `${baseUrl}/news/${slug}`,
           lastModified: new Date(),
           changeFrequency: "weekly" as const,
           priority: 0.5,
+        }))
+    );
+  }
+
+  if (slugData?.locations) {
+    routes.push(
+      ...slugData.locations
+        .filter((slug: string | null): slug is string => !!slug)
+        .map((slug: string) => ({
+          url: `${baseUrl}/locations/${slug}`,
+          lastModified: new Date(),
+          changeFrequency: "monthly" as const,
+          priority: 0.4,
         }))
     );
   }

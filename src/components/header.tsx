@@ -7,13 +7,13 @@ export function Header({ settings }: { settings: SiteSettings | null }) {
       return link.externalUrl || "";
     }
     if (link.internalRef?._type === "industry") {
-      return `/industries/${link.label?.toLowerCase().replace(/\s+/g, "-") || ""}`;
+      return `/industries/${link.internalRef.slug || ""}`;
     }
     if (link.internalRef?._type === "service") {
-      return `/services/${link.label?.toLowerCase().replace(/\s+/g, "-") || ""}`;
+      return `/services/${link.internalRef.slug || ""}`;
     }
     if (link.internalRef?._type === "post") {
-      return `/news/${link.label?.toLowerCase().replace(/\s+/g, "-") || ""}`;
+      return `/news/${link.internalRef.slug || ""}`;
     }
     return "/";
   };

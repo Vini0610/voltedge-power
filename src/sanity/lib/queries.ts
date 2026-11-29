@@ -1,7 +1,30 @@
 import { defineQuery } from 'next-sanity'
 
 export const SETTINGS_QUERY = defineQuery(`
-  *[_type == "siteSettings"][0]
+  *[_type == "siteSettings"][0] {
+    ...,
+    navItems[] {
+      ...,
+      link {
+        ...,
+        internalRef {
+          _type,
+          "slug": slug.current
+        }
+      }
+    },
+    footerColumns[] {
+      ...,
+      links[] {
+        ...,
+        internalRef {
+          _type,
+          "slug": slug.current
+        }
+      }
+    },
+    defaultSeo
+  }
 `)
 
 export const HOME_PAGE_QUERY = defineQuery(`
@@ -141,11 +164,41 @@ export const POST_BY_SLUG_QUERY = defineQuery(`
   }
 `)
 
+export const LOCATIONS_LIST_QUERY = defineQuery(`
+  *[_type == "location"] | order(country asc, city asc) {
+    _id,
+    _type,
+    name,
+    slug,
+    address,
+    city,
+    country,
+    phone,
+    email,
+    services[] -> {
+      _id,
+      title
+    }
+  }
+`)
+
+export const LOCATION_BY_SLUG_QUERY = defineQuery(`
+  *[_type == "location" && slug.current == $slug][0] {
+    ...,
+    services[] -> {
+      _id,
+      title,
+      slug
+    }
+  }
+`)
+
 export const ALL_SLUGS_QUERY = defineQuery(`
   {
     "industries": *[_type == "industry"].slug.current,
     "services": *[_type == "service"].slug.current,
     "posts": *[_type == "post"].slug.current,
-    "industryCategories": *[_type == "industryCategory"].slug.current
+    "industryCategories": *[_type == "industryCategory"].slug.current,
+    "locations": *[_type == "location"].slug.current
   }
 `)
