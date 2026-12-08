@@ -7,7 +7,7 @@ interface LinkInput {
   linkType?: 'internal' | 'external'
   externalUrl?: string
   internalRef?: {
-    _type?: string
+    _type?: 'homePage' | 'industry' | 'industryCategory' | 'service' | 'post'
     slug?: string
   }
 }
@@ -32,7 +32,13 @@ export function resolveLink(link: LinkInput | null | undefined): ResolvedLink | 
 
   if (link.linkType === 'internal') {
     const ref = link.internalRef
-    if (!ref?._type || !ref?.slug) return null
+    if (!ref?._type) return null
+
+    if (ref._type === 'homePage') {
+      return { href: '/', external: false }
+    }
+
+    if (!ref.slug) return null
 
     const routes: Record<string, string> = {
       industry: '/industries',

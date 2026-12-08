@@ -15,7 +15,7 @@ export const SETTINGS_QUERY = defineQuery(`
       ...,
       link {
         ...,
-        internalRef {
+        internalRef-> {
           _type,
           "slug": slug.current
         }
@@ -25,7 +25,7 @@ export const SETTINGS_QUERY = defineQuery(`
       ...,
       links[] {
         ...,
-        internalRef {
+        internalRef-> {
           _type,
           "slug": slug.current
         }
@@ -49,7 +49,7 @@ export const HOME_PAGE_QUERY = defineQuery(`
         linkType,
         label,
         externalUrl,
-        internalRef {
+        internalRef-> {
           _type,
           "slug": slug.current
         }
@@ -63,7 +63,7 @@ export const HOME_PAGE_QUERY = defineQuery(`
         linkType,
         label,
         externalUrl,
-        internalRef {
+        internalRef-> {
           _type,
           "slug": slug.current
         }
@@ -93,7 +93,7 @@ export const HOME_PAGE_QUERY = defineQuery(`
         linkType,
         label,
         externalUrl,
-        internalRef {
+        internalRef-> {
           _type,
           "slug": slug.current
         }
@@ -227,6 +227,8 @@ export const LOCATIONS_LIST_QUERY = defineQuery(`
 export const LOCATION_BY_SLUG_QUERY = defineQuery(`
   *[_type == "location" && slug.current == $slug][0] {
     ...,
+    geo,
+    googlePlaceId,
     services[] -> {
       _id,
       title,

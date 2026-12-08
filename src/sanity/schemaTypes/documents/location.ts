@@ -43,6 +43,12 @@ export const location = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: 'googlePlaceId',
+      title: 'Google Place ID',
+      type: 'string',
+      description: 'Google Business Profile Place ID (e.g., MOCK_MELBOURNE in mock mode, or a real Place ID for live mode)',
+    }),
+    defineField({
       name: 'geo',
       title: 'Coordinates',
       type: 'geopoint',

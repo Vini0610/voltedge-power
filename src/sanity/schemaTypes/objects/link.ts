@@ -29,6 +29,7 @@ export const link = defineType({
       title: 'Internal Reference',
       type: 'reference',
       to: [
+        {type: 'homePage'},
         {type: 'industry'},
         {type: 'industryCategory'},
         {type: 'service'},

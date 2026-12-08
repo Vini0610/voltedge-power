@@ -35,6 +35,13 @@ Documents:
 - contactSubmission: name, email, company, message, submittedAt, status(new|handled), source (written by site; fields read-only in Studio)
 All documents: validation, preview (select/prepare), icon, orderings where useful.
 
+## Google Business Profile (POC)
+- location.googlePlaceId (optional string) links a Sanity location to a GBP listing. Mock IDs look like MOCK_MELBOURNE.
+- All GBP reads go through src/lib/google-places.ts getGbpData(placeId), which returns { rating, ratingCount, mapsUrl, openNow, hours[], phone, address } or null. Pages never call Google or the mock directly.
+- GBP_MODE=mock reads fixtures from src/lib/gbp-mock.ts. GBP_MODE=live calls Places API (New). Both return the same shape.
+- Sanity is the source of truth; GBP data only supplements it. If getGbpData returns null the page must still render from Sanity data.
+- Server-only and cached. Never expose the Places key to the client.
+
 ## Studio structure (structure.ts)
 Home page (singleton) · Site settings (singleton) · divider · Industries (grouped by category) · Services · News (All, Featured) · Locations · Authors · Contact submissions (read-only, newest first).
 Hide singletons and contactSubmission from "Create" (document.newDocumentOptions); remove delete/duplicate on singletons.
@@ -44,5 +51,5 @@ Hide singletons and contactSubmission from "Create" (document.newDocumentOptions
 Look: dark hero, white sections, near-black text, accent #FFC20E, Inter, large numerals, thin dividers, arrow links.
 
 ## Phases (commit and tag after each)
-P0 setup · P1 schema+structure · P2 seed data+GROQ · P3 client+typegen · P4 core pages · P6 contact form (write token, server-only) · P7 live preview + visual editing (defineLive, draft mode, Presentation) · P11 deploy.
+P0 setup · P1 schema+structure · P2 seed data+GROQ · P3 client+typegen · P4 core pages · G1 schema+env · G2 helper+mock fixtures · G3 location page UI · G4 JSON-LD · G5 hardening. G0 (Google Cloud keys) only needed for live mode. · P6 contact form (write token, server-only) · P7 live preview + visual editing (defineLive, draft mode, Presentation) · P11 deploy. 
 Deferred if time runs out: P5 search/locations, P8 Studio customization, P9 workflows, P10 Functions/AI.
