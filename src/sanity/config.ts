@@ -11,7 +11,6 @@ import {resolve} from './presentation/resolve'
 export const config = defineConfig({
   name: 'default',
   title: 'VoltEdge Power',
-  basePath: '/studio',
 
   projectId: '5k5jqw1u',
   dataset: 'production',

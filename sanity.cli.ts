@@ -5,6 +5,9 @@ export default defineCliConfig({
     projectId: '5k5jqw1u',
     dataset: 'production'
   },
+  server: {
+    port: 3333,
+  },
   deployment: {
     /**
      * Enable auto-updates for studios.
